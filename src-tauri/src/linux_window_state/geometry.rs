@@ -56,6 +56,23 @@ impl Limits {
     }
 }
 
+/// Mutter maximizes a window whose first mapped area exceeds 80% of its work area. That first size
+/// is only a hint (the saved size is applied once mapped), so keep it well below the threshold.
+const MAX_FIRST_MAP_AREA: f64 = 0.7;
+
+/// Shrinks a logical first-map size, keeping its aspect ratio, to fit `MAX_FIRST_MAP_AREA` of the
+/// smallest logical work area (the window may land on any monitor), never below `min`.
+pub(super) fn first_map_size(size: (f64, f64), min: (f64, f64), smallest_area: Option<(f64, f64)>) -> (f64, f64) {
+    let Some((area_w, area_h)) = smallest_area.filter(|a| a.0 > 0.0 && a.1 > 0.0) else { return size };
+    let (w, h) = size;
+    let allowed = area_w * area_h * MAX_FIRST_MAP_AREA;
+    if w * h <= allowed {
+        return size;
+    }
+    let k = (allowed / (w * h)).sqrt();
+    ((w * k).floor().max(min.0), (h * k).floor().max(min.1))
+}
+
 pub(super) fn restore_size(saved: Size, scale: f64, limits: Limits) -> Size {
     let dimension = |pixels: u32, min: f64, max: Option<f64>| {
         let logical = (f64::from(pixels) / scale).max(min).max(1.0);
@@ -139,6 +156,24 @@ mod tests {
         assert_eq!(mode_action(false, true, false), ModeAction::Wait);
         assert_eq!(mode_action(false, true, true), ModeAction::Track);
         assert_eq!(mode_action(true, false, false), ModeAction::Track);
+    }
+
+    #[test]
+    fn first_map_size_stays_clear_of_the_compositors_auto_maximize() {
+        let area = Some((2560.0, 1440.0));
+        let min = (800.0, 500.0);
+        // Fits already: untouched. Unknown monitors: untouched.
+        assert_eq!(first_map_size((1440.0, 900.0), min, area), (1440.0, 900.0));
+        assert_eq!(first_map_size((4496.0, 3364.0), min, None), (4496.0, 3364.0));
+        // A saved physical size read as logical on a HiDPI output, as seen on Wayland.
+        let (w, h) = first_map_size((4496.0, 3364.0), min, area);
+        assert!(w * h <= 2560.0 * 1440.0 * 0.7 && w * h > 2560.0 * 1440.0 * 0.6, "{w}x{h}");
+        assert!((w / h - 4496.0 / 3364.0).abs() < 0.01);
+        // A small laptop panel: the default 1440x900 must not fill it.
+        let (w, h) = first_map_size((1440.0, 900.0), min, Some((1366.0, 738.0)));
+        assert!(w * h <= 1366.0 * 738.0 * 0.7);
+        // Never below the window's minimum.
+        assert_eq!(first_map_size((1440.0, 900.0), min, Some((900.0, 520.0))), (800.0, 500.0));
     }
 
     #[test]

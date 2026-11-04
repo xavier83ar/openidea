@@ -124,7 +124,9 @@ mod runtime {
     }
 
     pub fn prepare(app: &AppHandle, config: &mut WindowConfig) -> bool {
-        let hint_monitor = app.primary_monitor().ok().flatten();
+        // Wayland has no primary monitor; any output's scale is a better hint than assuming 1.
+        let monitors = app.available_monitors().unwrap_or_default();
+        let hint_monitor = app.primary_monitor().ok().flatten().or_else(|| monitors.first().cloned());
         let hint_scale = hint_monitor.as_ref().map_or(1.0, |m| m.scale_factor());
         let hint_area = hint_monitor.map(|m| Size(m.work_area().size.width, m.work_area().size.height));
         let cache = app.state::<Mutex<Cache>>();
@@ -153,6 +155,19 @@ mod runtime {
             config.width = f64::from(size.0) / hint_scale;
             config.height = f64::from(size.1) / hint_scale;
         }
+        // The window may open on any monitor: stay under the compositor's auto-maximize threshold on all.
+        let smallest_area = monitors
+            .iter()
+            .map(|m| {
+                let (size, scale) = (m.work_area().size, m.scale_factor());
+                (f64::from(size.width) / scale, f64::from(size.height) / scale)
+            })
+            .min_by(|a, b| (a.0 * a.1).total_cmp(&(b.0 * b.1)));
+        (config.width, config.height) = first_map_size(
+            (config.width, config.height),
+            (config.min_width.unwrap_or(1.0), config.min_height.unwrap_or(1.0)),
+            smallest_area,
+        );
         cache.windows.insert(config.label.clone(), pending);
         // Establish a normal window before asking GTK to maximize or fullscreen it.
         config.maximized = false;
