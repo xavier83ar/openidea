@@ -2,7 +2,7 @@
 import clsx from "clsx";
 import { useEffect, useRef } from "react";
 import { OverlayHost } from "@/workbench/OverlayHost";
-import { usePlatform } from "@/platform/platformInfo";
+import { drawsOwnTitleBar, usePlatform } from "@/platform/platformInfo";
 import { TitleBar } from "@/workbench/TitleBar";
 import { useApplyTheme } from "@/workbench/theme";
 import { SettingsFooter, SettingsLayout, useSettingsTitle } from "../dialog/SettingsDialog";
@@ -12,7 +12,7 @@ import styles from "../dialog/SettingsDialog.module.css";
 export function SettingsWindow() {
   useApplyTheme();
   const os = usePlatform((s) => s.os);
-  const ownTitleBar = usePlatform((s) => s.overlayTitleBar || s.framelessTitleBar);
+  const ownTitleBar = usePlatform(drawsOwnTitleBar);
   const open = useSettingsDialog((s) => s.open);
   const pagesLoading = useSettingsDialog((s) => s.pagesLoading);
   const title = useSettingsTitle();

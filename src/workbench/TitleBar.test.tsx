@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { registerActions } from "@/platform/actions";
 import { commands, type Settings } from "@/platform/ipc";
 import { useProject } from "@/platform/project";
-import { usePlatform } from "@/platform/platformInfo";
+import { drawsOwnTitleBar, usePlatform } from "@/platform/platformInfo";
 import { useThemeOverride } from "./theme";
 import { customizeToolbarItems, gearMenuItems, TitleBar } from "./TitleBar";
 
@@ -107,6 +107,13 @@ describe("title bar in Distraction Free Mode (bare)", () => {
 });
 
 describe("native window frame (Linux)", () => {
+  it("leaves the title bar of auxiliary windows to the OS frame", () => {
+    const frame = { ...usePlatform.getState(), overlayTitleBar: false, framelessTitleBar: true };
+    expect(drawsOwnTitleBar({ ...frame, nativeFrame: false })).toBe(true);
+    expect(drawsOwnTitleBar({ ...frame, nativeFrame: true })).toBe(false);
+    expect(drawsOwnTitleBar({ ...frame, framelessTitleBar: false, overlayTitleBar: true })).toBe(true);
+  });
+
   it("keeps the main menu but drops the caption buttons", () => {
     const saved = usePlatform.getState();
     try {

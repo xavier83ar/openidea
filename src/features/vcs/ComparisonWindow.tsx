@@ -14,7 +14,7 @@ import { isImeKey } from "@/platform/ime";
 import { call, commands, type ComparisonLaunch } from "@/platform/ipc";
 import { useProject } from "@/platform/project";
 import { restoreRemote } from "@/platform/remote";
-import { usePlatform } from "@/platform/platformInfo";
+import { drawsOwnTitleBar, usePlatform } from "@/platform/platformInfo";
 import { Button, Spinner, T, isPopupOpen } from "@/ui";
 import { editorService, notifications } from "@/workbench/contributions";
 import { EditorArea } from "@/workbench/EditorArea";
@@ -145,7 +145,7 @@ export function ComparisonWindow() {
   const { launch, title, full, error } = useComparison();
   // macOS overlays traffic lights on the bar; Windows and Linux are frameless, like Settings.
   const os = usePlatform((s) => s.os);
-  const ownTitleBar = usePlatform((s) => s.overlayTitleBar || s.framelessTitleBar);
+  const ownTitleBar = usePlatform(drawsOwnTitleBar);
   const showDiff = (data: DiffData) => {
     void editorService()
       .openInput(diffInput(data), { focus: true })

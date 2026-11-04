@@ -2385,6 +2385,7 @@
   "Use custom font:": "使用自定义字体：",
   "Use editor font": "使用编辑器字体",
   "Use lighter color in the dark theme and darker color in the light theme as a background": "在深色主题中使用较浅的颜色、在浅色主题中使用较深的颜色作为背景",
+  "Use native window title bar": "使用原生窗口标题栏",
   "Use original line's indent for wrapped parts": "换行部分使用原始行的缩进",
   "Use pretty formatting": "使用友好格式",
   "Use project colors in main toolbar": "在主工具栏中使用项目颜色",
@@ -6077,5 +6078,6 @@
   "Plugin update available": "有插件可更新",
   "{length} plugin updates available": "{length} 个插件可更新",
   "Updated {updated} plugins": "已更新 {updated} 个插件",
-  "This version is signed with a different key than the installed one, and the publisher's earlier key doesn't vouch for it. Only continue if you know the publisher changed keys.": "此版本的签名密钥与已安装的版本不同，且发布者之前的密钥没有为它背书。只有在确认发布者更换了密钥时才继续。"
+  "This version is signed with a different key than the installed one, and the publisher's earlier key doesn't vouch for it. Only continue if you know the publisher changed keys.": "此版本的签名密钥与已安装的版本不同，且发布者之前的密钥没有为它背书。只有在确认发布者更换了密钥时才继续。",
+  "Window decorations come from your desktop environment. Takes effect after restarting OpenIDEA.": "窗口装饰由桌面环境提供。重启 OpenIDEA 后生效。"
 }

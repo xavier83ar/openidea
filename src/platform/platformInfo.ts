@@ -25,6 +25,9 @@ export function guessOs(): "macos" | "windows" | "linux" | "web" {
   return "web";
 }
 
+/** The page draws the window's title bar: an auxiliary window needs its own, unless the OS frame brings one. */
+export const drawsOwnTitleBar = (s: PlatformInfo) => s.overlayTitleBar || (s.framelessTitleBar && !s.nativeFrame);
+
 export const usePlatform = create<PlatformInfo>(() => {
   const os = guessOs();
   return {

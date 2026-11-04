@@ -26,11 +26,10 @@ pub use ide_host::ops::project::ProjectInfo;
 
 #[tauri::command]
 #[specta::specta]
-pub fn app_info(window: Window, state: State<'_, AppState>) -> AppInfo {
+pub fn app_info(app: tauri::AppHandle, state: State<'_, AppState>) -> AppInfo {
     state.note_ipc();
     AppInfo {
-        // Ask the window itself: it keeps the frame it was created with if the setting changes later.
-        native_frame: cfg!(target_os = "linux") && window.is_decorated().unwrap_or(false),
+        native_frame: crate::windows::use_native_title_bar(&app),
         version: env!("CARGO_PKG_VERSION").into(),
         platform: std::env::consts::OS.into(),
         config_dir: state.config_dir.clone().into(),

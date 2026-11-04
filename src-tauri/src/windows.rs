@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use tauri::utils::config::{Color, WindowConfig};
 use tauri::{AppHandle, Emitter, Manager, Theme, WebviewWindow, WebviewWindowBuilder};
@@ -448,9 +449,12 @@ fn window_config(app: &AppHandle) -> IdeResult<WindowConfig> {
 
 /// Linux: the user asked for the window manager's own title bar (Settings > Appearance).
 /// The page then drops its caption buttons and resize edges (`AppInfo::native_frame`).
-#[cfg(target_os = "linux")]
-fn use_native_title_bar(app: &AppHandle) -> bool {
-    app.try_state::<AppState>().is_some_and(|s| s.global_settings.effective().appearance.native_title_bar)
+/// Read once, as a window can't change frame: every window of a run agrees with its page. GTK
+/// can't tell, since `decorate_csd` decorates frameless windows too.
+pub fn use_native_title_bar(app: &AppHandle) -> bool {
+    static CHOSEN: OnceLock<bool> = OnceLock::new();
+    let Some(state) = app.try_state::<AppState>() else { return false };
+    cfg!(target_os = "linux") && *CHOSEN.get_or_init(|| state.global_settings.effective().appearance.native_title_bar)
 }
 
 /// The theme's `--bg-frame` (tokens.css), mirroring `resolveThemeId` in theme.ts.
