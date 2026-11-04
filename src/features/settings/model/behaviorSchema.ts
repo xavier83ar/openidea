@@ -32,6 +32,7 @@ export interface AppearanceExtras {
   dndWithAltOnly: boolean;
   menuIcons: boolean;
   mainMenuStyle: "hamburger" | "merged";
+  nativeTitleBar: boolean;
   ideAntialiasing: Antialiasing;
   editorAntialiasing: Antialiasing;
   showToolWindowBars: boolean;
@@ -86,6 +87,7 @@ export const DEFAULT_APPEARANCE_EXTRAS: AppearanceExtras = {
   dndWithAltOnly: false,
   menuIcons: true,
   mainMenuStyle: "hamburger",
+  nativeTitleBar: false,
   ideAntialiasing: "greyscale",
   editorAntialiasing: "greyscale",
   showToolWindowBars: true,
@@ -140,6 +142,7 @@ export function validateAppearanceExtras(raw: unknown): AppearanceExtras {
     dndWithAltOnly: b("dndWithAltOnly"),
     menuIcons: b("menuIcons"),
     mainMenuStyle: oneOf(a.mainMenuStyle, ["hamburger", "merged"], d.mainMenuStyle),
+    nativeTitleBar: b("nativeTitleBar"),
     ideAntialiasing: oneOf(a.ideAntialiasing, AA, d.ideAntialiasing),
     editorAntialiasing: oneOf(a.editorAntialiasing, AA, d.editorAntialiasing),
     showToolWindowBars: b("showToolWindowBars"),

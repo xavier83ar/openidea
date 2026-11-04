@@ -295,6 +295,19 @@ function MainMenuStyleRow() {
   );
 }
 
+/** Linux only: swap the page-drawn title bar for the window manager's own. */
+function NativeTitleBarRow() {
+  const linux = usePlatform((s) => s.os === "linux");
+  if (!linux) return null;
+  return (
+    <BoundToggle
+      k="appearance.nativeTitleBar"
+      label="Use native window title bar"
+      hint="Window decorations come from your desktop environment. Takes effect after restarting OpenIDEA."
+    />
+  );
+}
+
 function UiOptionsGrid() {
   return (
     <Grid
@@ -609,6 +622,11 @@ export const BEHAVIOR_PAGES: PageSpec[] = [
             label: "Main menu",
             keywords: ["Hamburger button", "Merged with main toolbar"],
             component: MainMenuStyleRow,
+          },
+          {
+            kind: "custom",
+            label: "Use native window title bar",
+            component: NativeTitleBarRow,
           },
           {
             kind: "custom",

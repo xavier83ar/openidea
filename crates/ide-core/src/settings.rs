@@ -369,6 +369,9 @@ pub struct AppearanceSettings {
     pub menu_icons: bool,
     /// `hamburger` | `merged`: main menu presentation in the frameless title bar.
     pub main_menu_style: String,
+    /// Linux only: use the window manager's native title bar instead of the frameless one
+    /// drawn by the page. Applied when a window is created, so it takes effect after a restart.
+    pub native_title_bar: bool,
     /// `subpixel` | `greyscale` | `none`
     pub ide_antialiasing: String,
     pub editor_antialiasing: String,
@@ -419,6 +422,7 @@ impl Default for AppearanceSettings {
             dnd_with_alt_only: false,
             menu_icons: true,
             main_menu_style: "hamburger".into(),
+            native_title_bar: false,
             ide_antialiasing: "greyscale".into(),
             editor_antialiasing: "greyscale".into(),
             show_tool_window_bars: true,
@@ -972,6 +976,15 @@ mod tests {
         assert_eq!(json["agents"]["showUsageLimits"], false);
         let restored: Settings = serde_json::from_value(json).unwrap();
         assert_eq!(restored.agents, settings.agents);
+    }
+
+    #[test]
+    fn native_title_bar_defaults_off_and_round_trips() {
+        let old: Settings = serde_json::from_str(r#"{"appearance":{"useCustomFont":true}}"#).unwrap();
+        assert!(!old.appearance.native_title_bar);
+        let on: Settings = serde_json::from_str(r#"{"appearance":{"nativeTitleBar":true}}"#).unwrap();
+        assert!(on.appearance.native_title_bar);
+        assert_eq!(serde_json::to_value(on).unwrap()["appearance"]["nativeTitleBar"], true);
     }
 
     #[test]

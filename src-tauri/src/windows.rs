@@ -332,6 +332,13 @@ fn window_config(app: &AppHandle) -> IdeResult<WindowConfig> {
         .ok_or_else(|| IdeError::internal("no window configuration"))
 }
 
+/// Linux: the user asked for the window manager's own title bar (Settings > Appearance).
+/// The page then drops its caption buttons and resize edges (`AppInfo::native_frame`).
+#[cfg(target_os = "linux")]
+fn use_native_title_bar(app: &AppHandle) -> bool {
+    app.try_state::<AppState>().is_some_and(|s| s.global_settings.effective().appearance.native_title_bar)
+}
+
 /// The theme's `--bg-frame` (tokens.css), mirroring `resolveThemeId` in theme.ts.
 pub fn frame_color(appearance: &AppearanceSettings, os_dark: bool) -> Color {
     let sync = appearance.sync_with_os || appearance.theme == "system";
@@ -366,6 +373,10 @@ fn build_project_window(app: &AppHandle, mut config: WindowConfig) -> IdeResult<
         config.background_color = Some(color);
     } else if let Some(a) = &appearance {
         config.background_color = Some(frame_color(a, false));
+    }
+    #[cfg(target_os = "linux")]
+    {
+        config.decorations = use_native_title_bar(app);
     }
     #[cfg(target_os = "linux")]
     let show_after_build = crate::linux_window_state::prepare(app, &mut config);
@@ -878,6 +889,10 @@ pub fn open_settings_window(
         config.background_color = Some(color);
     }
     windows.set_launch(&label, Launch { settings_page: page, new_projects, ..Default::default() });
+    #[cfg(target_os = "linux")]
+    {
+        config.decorations = use_native_title_bar(app);
+    }
     #[cfg(target_os = "linux")]
     crate::linux_window_state::prepare(app, &mut config);
     let builder = WebviewWindowBuilder::from_config(app, &config);

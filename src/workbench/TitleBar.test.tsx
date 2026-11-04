@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./WindowControls", () => ({ WindowControls: () => null }));
+vi.mock("./WindowControls", () => ({ WindowControls: () => <div data-testid="window-controls" /> }));
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { registerActions } from "@/platform/actions";
 import { commands, type Settings } from "@/platform/ipc";
@@ -100,6 +100,24 @@ describe("title bar in Distraction Free Mode (bare)", () => {
       expect(container.querySelector("header[data-titlebar='bare']")).not.toBeNull();
       expect(screen.queryByRole("button", { name: "IDE and Project Settings" })).toBeNull();
       expect(!!screen.queryByRole("button", { name: "Main Menu" })).toBe(mainMenu);
+    } finally {
+      usePlatform.setState(saved);
+    }
+  });
+});
+
+describe("native window frame (Linux)", () => {
+  it("keeps the main menu but drops the caption buttons", () => {
+    const saved = usePlatform.getState();
+    try {
+      usePlatform.setState({ os: "linux", overlayTitleBar: false, framelessTitleBar: true, nativeFrame: false });
+      const { unmount } = render(<TitleBar bare />);
+      expect(screen.queryByTestId("window-controls")).not.toBeNull();
+      unmount();
+      usePlatform.setState({ nativeFrame: true });
+      render(<TitleBar bare />);
+      expect(screen.queryByRole("button", { name: "Main Menu" })).not.toBeNull();
+      expect(screen.queryByTestId("window-controls")).toBeNull();
     } finally {
       usePlatform.setState(saved);
     }

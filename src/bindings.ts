@@ -1523,6 +1523,11 @@ export type AppInfo = {
 	configDir: IpcPath,
 	/**  Linux on a Wayland display: GTK draws the frameless windows' shadow and resize edges. */
 	wayland: boolean,
+	/**
+	 *  The window has the OS's own frame (Linux "native title bar" setting), so the page
+	 *  must not draw caption buttons or resize edges.
+	 */
+	nativeFrame: boolean,
 };
 
 export type AppMetrics = {
@@ -1587,6 +1592,11 @@ export type AppearanceSettings = {
 	menuIcons?: boolean,
 	/**  `hamburger` | `merged`: main menu presentation in the frameless title bar. */
 	mainMenuStyle?: string,
+	/**
+	 *  Linux only: use the window manager's native title bar instead of the frameless one
+	 *  drawn by the page. Applied when a window is created, so it takes effect after a restart.
+	 */
+	nativeTitleBar?: boolean,
 	/**  `subpixel` | `greyscale` | `none` */
 	ideAntialiasing?: string,
 	editorAntialiasing?: string,

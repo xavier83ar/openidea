@@ -17,15 +17,20 @@ pub struct AppInfo {
     pub config_dir: ide_core::IpcPath,
     /// Linux on a Wayland display: GTK draws the frameless windows' shadow and resize edges.
     pub wayland: bool,
+    /// The window has the OS's own frame (Linux "native title bar" setting), so the page
+    /// must not draw caption buttons or resize edges.
+    pub native_frame: bool,
 }
 
 pub use ide_host::ops::project::ProjectInfo;
 
 #[tauri::command]
 #[specta::specta]
-pub fn app_info(state: State<'_, AppState>) -> AppInfo {
+pub fn app_info(window: Window, state: State<'_, AppState>) -> AppInfo {
     state.note_ipc();
     AppInfo {
+        // Ask the window itself: it keeps the frame it was created with if the setting changes later.
+        native_frame: cfg!(target_os = "linux") && window.is_decorated().unwrap_or(false),
         version: env!("CARGO_PKG_VERSION").into(),
         platform: std::env::consts::OS.into(),
         config_dir: state.config_dir.clone().into(),

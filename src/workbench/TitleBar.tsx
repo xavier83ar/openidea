@@ -277,12 +277,15 @@ export function TitleBar({
   title?: string;
 }) {
   const overlay = usePlatform((s) => s.overlayTitleBar);
+  const nativeFrame = usePlatform((s) => s.nativeFrame);
+  // The menu stays in the bar with a native frame (Linux has no OS menu bar); only the caption goes.
   const frameless = usePlatform((s) => s.framelessTitleBar);
+  const captionButtons = frameless && !nativeFrame;
   const { map, shown, menu } = useToolbar();
   const [menuExpanded, setMenuExpanded] = useState(false);
   const [bar, setBar] = useState<HTMLElement | null>(null);
   useNativeTitlebar(bar);
-  const className = clsx(styles.bar, overlay && styles.overlay, frameless && styles.frameless);
+  const className = clsx(styles.bar, overlay && styles.overlay, captionButtons && styles.frameless);
   // Distraction Free Mode: the window frame only. Where the title bar carries the
   // main menu (Windows, Linux) it stays, or nothing would lead back out of the mode.
   if (bare)
@@ -292,7 +295,7 @@ export function TitleBar({
           <>
             <MainMenu />
             <div className={styles.drag} data-tauri-drag-region />
-            <WindowControls />
+            {captionButtons && <WindowControls />}
           </>
         )}
       </header>
@@ -328,7 +331,7 @@ export function TitleBar({
           )}
         </>
       )}
-      {frameless && <WindowControls dialog={dialog} />}
+      {captionButtons && <WindowControls dialog={dialog} />}
     </header>
   );
 }

@@ -11,6 +11,8 @@ interface PlatformInfo {
   framelessTitleBar: boolean;
   /** Linux on a Wayland display: GTK draws the frameless windows' shadow and resize edges. */
   wayland: boolean;
+  /** The window has the OS's own frame (Linux "native title bar" setting): no caption buttons or resize edges. */
+  nativeFrame: boolean;
 }
 
 /** OS from the user agent (before the backend answers, or in a browser). "darwin" must not read as Windows. */
@@ -31,6 +33,7 @@ export const usePlatform = create<PlatformInfo>(() => {
     overlayTitleBar: isTauri() && os === "macos",
     framelessTitleBar: isTauri() && (os === "windows" || os === "linux"),
     wayland: false,
+    nativeFrame: false,
   };
 });
 
@@ -43,6 +46,7 @@ export async function loadPlatformInfo() {
       version: info.version,
       overlayTitleBar: info.platform === "macos",
       framelessTitleBar: info.platform === "windows" || info.platform === "linux",
+      nativeFrame: info.nativeFrame,
       wayland: info.wayland,
     });
   } catch {

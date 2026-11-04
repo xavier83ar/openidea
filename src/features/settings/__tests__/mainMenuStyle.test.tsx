@@ -38,6 +38,12 @@ describe("Main menu appearance setting", () => {
     expect(screen.getByRole("button", { name: "Main menu" })).toBeInTheDocument();
   });
 
+  it("defaults the native title bar off and keeps only a boolean", () => {
+    expect(validateAppearanceExtras({}).nativeTitleBar).toBe(false);
+    expect(validateAppearanceExtras({ nativeTitleBar: "yes" }).nativeTitleBar).toBe(false);
+    expect(validateAppearanceExtras({ nativeTitleBar: true }).nativeTitleBar).toBe(true);
+  });
+
   it("preserves the hamburger default for existing or invalid settings", () => {
     expect(validateAppearanceExtras({}).mainMenuStyle).toBe("hamburger");
     expect(validateAppearanceExtras({ mainMenuStyle: "unknown" }).mainMenuStyle).toBe("hamburger");
